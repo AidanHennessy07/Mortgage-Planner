@@ -4,7 +4,7 @@ A free web tool that shows first-time buyers in Ireland how much they can borrow
 
 ## Try it
 
-https://your-username.github.io/mortgage-planner/
+https://aidanhennessy07.github.io/Mortgage-Planner/
 
 ## What it does
 
