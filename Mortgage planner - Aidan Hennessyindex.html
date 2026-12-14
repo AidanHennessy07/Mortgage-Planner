@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en-IE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Irish home deposit and mortgage planner</title>
+<meta name="claude:search" content="An interactive Irish mortgage and house deposit calculator. Enter income, savings and a house price to see the maximum mortgage under Central Bank lending limits, the deposit needed, Help to Buy, monthly repayments and how long it takes to save. Clean white page with ultramarine accents, a savings chart and an affordability table by price. Also known as a first-time buyer planner or affordability checker.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d0e18);--ink:light-dark(#14110f,#eceaf4);--mute:light-dark(#5d6470,#a3a6b8);--line:light-dark(#e3e5ea,#262838);--card:light-dark(#f5f6f8,#151726);--acc:light-dark(#1d2bd8,#8d96ff);--good:light-dark(#0c7a43,#5fd39a);--warn:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Spectral,Georgia,serif;font-weight:500;line-height:1.08;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+.scroll{overflow-x:auto}
+button,input,select{font:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+header{border-bottom:1px solid var(--line);padding:28px 0 22px}
+header h1{font-size:clamp(32px,5vw,50px);max-width:16ch}
+header p{color:var(--mute);margin:10px 0 0;max-width:62ch}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.presets button{min-height:44px;padding:0 16px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;cursor:pointer}
+.presets button:hover{border-color:var(--acc);color:var(--acc)}
+</style>
+<header><div class="wrap">
+<h1>How long until you can buy a home?</h1>
+<p>Enter your income, savings and the price of the house you want. The planner applies Ireland's Central Bank mortgage limits and Help to Buy, then shows what you can borrow, what you still need to save and when you'll get there.</p>
+<div class="presets" id="presets"></div>
+<p style="font-size:14px;margin-top:14px">Built by Aidan Hennessy</p>
+</div></header>
+
+<style>
+.main{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:28px;padding:28px 0}
+@media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}}
+form{background:var(--card);border-radius:14px;padding:20px;display:grid;gap:14px;align-self:start}
+fieldset{border:0;padding:0;margin:0;display:grid;gap:14px}
+legend{font-weight:600;margin-bottom:6px}
+label{display:grid;gap:5px;font-size:14px;color:var(--mute)}
+input[type=number],select{font-size:16px;height:44px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{min-height:44px;border:0;background:var(--bg);color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--acc);color:#fff}
+.chk{display:flex;gap:10px;align-items:center;color:var(--ink);font-size:15px;min-height:44px}
+.chk input{width:20px;height:20px;accent-color:var(--acc)}
+.res .big{font-family:Spectral,Georgia,serif;font-size:clamp(40px,7vw,68px);line-height:1;color:var(--acc);margin:6px 0 4px}
+.res .lead{font-size:18px;margin:0 0 18px;max-width:60ch}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.kpis div{background:var(--bg);padding:14px 16px}
+.kpis b{display:block;font-size:24px;font-weight:600;font-variant-numeric:tabular-nums}
+.kpis span{font-size:13px;color:var(--mute)}
+.bar{height:14px;background:var(--card);border-radius:7px;overflow:hidden;margin:20px 0 6px;display:flex}
+.bar i{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mute)}
+.legend s{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;text-decoration:none;vertical-align:-1px}
+.note{font-size:13px;color:var(--mute);margin-top:14px}
+.flag{padding:12px 14px;border-radius:10px;margin-top:16px;font-size:15px;border:1px solid var(--line)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.actions button{min-height:44px;padding:0 18px;border-radius:8px;border:1px solid var(--acc);background:var(--acc);color:#fff;cursor:pointer;font-weight:500}
+.actions button.ghost{background:transparent;color:var(--acc)}
+</style>
+<div class="wrap main">
+<form id="f" autocomplete="off">
+ <fieldset>
+  <legend>About you</legend>
+  <div class="seg" role="group" aria-label="Buyer type">
+   <button type="button" id="ftb" aria-pressed="true">First-time buyer</button>
+   <button type="button" id="ssb" aria-pressed="false">Bought before</button>
+  </div>
+  <div class="two">
+   <label>Your gross salary (€/yr)<input type="number" id="inc1" min="0" step="1000"></label>
+   <label>Partner's salary (€/yr)<input type="number" id="inc2" min="0" step="1000"></label>
+  </div>
+  <div class="two">
+   <label>Savings now (€)<input type="number" id="sav" min="0" step="500"></label>
+   <label>Saving per month (€)<input type="number" id="mon" min="0" step="50"></label>
+  </div>
+ </fieldset>
+ <fieldset>
+  <legend>The house</legend>
+  <label>House price (€)<input type="number" id="price" min="0" step="5000"></label>
+  <label class="chk"><input type="checkbox" id="nb"> New build (may qualify for Help to Buy)</label>
+ </fieldset>
+ <fieldset>
+  <legend>Assumptions</legend>
+  <div class="two">
+   <label>Mortgage rate (%)<input type="number" id="rate" min="0" step="0.05"></label>
+   <label>Term (years)<input type="number" id="term" min="5" max="35" step="1"></label>
+  </div>
+  <div class="two">
+   <label>Savings interest (%)<input type="number" id="sr" min="0" step="0.1"></label>
+   <label>Help to Buy cap (€)<input type="number" id="htbcap" min="0" step="1000"></label>
+  </div>
+ </fieldset>
+</form>
+
+<section class="res" aria-live="polite">
+ <div style="color:var(--mute);font-size:14px" id="headline-label">Time until you have the deposit</div>
+ <div class="big" id="big"></div>
+ <p class="lead" id="lead"></p>
+ <div class="kpis" id="kpis"></div>
+ <div class="bar" id="bar"></div>
+ <div class="legend" id="legend"></div>
+ <div class="flag" id="flag"></div>
+ <div class="actions"><button type="button" id="copy">Copy summary</button><button type="button" class="ghost" id="reset">Reset</button></div>
+ <div class="note" id="copied"></div>
+</section>
+</div>
+
+<style>
+.sec{border-top:1px solid var(--line);padding:34px 0}
+.sec h2{font-size:clamp(26px,3.4vw,36px);margin-bottom:6px}
+.sec .sub{color:var(--mute);margin:0 0 18px;max-width:70ch}
+#chart{width:100%;height:280px;display:block}
+#chart text{font:12px Inter,sans-serif;fill:var(--mute)}
+</style>
+<section class="sec"><div class="wrap">
+ <h2 id="chart-title">Your savings path</h2>
+ <p class="sub">Your savings each month, including interest, against the deposit this house needs. Help to Buy is counted as part of your deposit.</p>
+ <svg id="chart" role="img" aria-label="Savings over time against deposit needed"></svg>
+</div></section>
+
+<style>
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:11px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-weight:500;color:var(--mute);font-size:14px}
+th:first-child,td:first-child{text-align:left}
+tr.cur td{background:var(--card)}
+tr.cur td:first-child{box-shadow:inset 3px 0 var(--acc)}
+.ok{color:var(--good);font-weight:600}.no{color:var(--warn);font-weight:600}
+</style>
+<section class="sec"><div class="wrap">
+ <h2>What different prices mean for you</h2>
+ <p class="sub">The same income and savings, run against a range of house prices. "Income limit" shows whether your salary alone allows a mortgage that size.</p>
+ <table class="stack"><thead><tr><th>House price</th><th>Deposit needed</th><th>Help to Buy</th><th>Still to save</th><th>Time to save</th><th>Monthly repayment</th><th>Income limit</th></tr></thead><tbody id="tb"></tbody></table>
+</div></section>
+
+<style>
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:22px}
+.rules h3{font-size:17px;margin:0 0 6px;font-weight:600}
+.rules p{margin:0;color:var(--mute);font-size:15px}
+footer{border-top:1px solid var(--line);padding:24px 0 40px;font-size:13px;color:var(--mute)}
+footer a{color:var(--acc)}
+</style>
+<section class="sec"><div class="wrap">
+ <h2>How the numbers work</h2>
+ <p class="sub">The rules built into this planner, as they stood in December 2026.</p>
+ <div class="rules">
+  <div><h3>Loan-to-income limit</h3><p>Banks can lend first-time buyers up to 4 times gross income, and other buyers up to 3.5 times. Couples' incomes are added together. Banks can grant some exceptions above these limits, so this planner uses the standard limits.</p></div>
+  <div><h3>Loan-to-value limit</h3><p>All buyers need at least a 10% deposit, so the most a bank can lend is 90% of the price. If your income limit is lower than 90% of the price, you have to cover the gap with a bigger deposit.</p></div>
+  <div><h3>Help to Buy</h3><p>First-time buyers of a new build costing €500,000 or less can get a refund of income tax paid over the previous four years towards the deposit. It's capped at 10% of the price and the cap set in the assumptions. Budget 2027 raised the cap from €30,000 to €35,000, so check revenue.ie for the current figure.</p></div>
+  <div><h3>Repayments</h3><p>Calculated as a standard repayment mortgage over the chosen term. The stress figure adds 2 percentage points to the rate to show what happens if rates rise.</p></div>
+ </div>
+</div></section>
+
+<footer><div class="wrap">
+ <p style="margin:0 0 8px;color:var(--ink);font-weight:500">Designed and built by Aidan Hennessy, December 2026.</p>
+ A planning tool for learning purposes only, not financial advice. Real lending decisions depend on credit history, other debts, spending and each bank's own policy. Sources: <a href="https://www.centralbank.ie/consumer-hub/explainers/what-are-the-mortgage-measures">Central Bank of Ireland mortgage measures</a> · <a href="https://www.revenue.ie/en/property/help-to-buy-incentive/index.aspx">Revenue Help to Buy</a>.
+</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const F=['inc1','inc2','sav','mon','price','rate','term','sr','htbcap'];
+const DEF={ftb:true,nb:false,inc1:42000,inc2:0,sav:12000,mon:600,price:320000,rate:3.9,term:30,sr:2,htbcap:35000};
+const PRE=[
+ {n:'Single, €42k',v:{ftb:true,nb:false,inc1:42000,inc2:0,sav:12000,mon:600,price:300000}},
+ {n:'Couple, €95k, new build',v:{ftb:true,nb:true,inc1:52000,inc2:43000,sav:25000,mon:1400,price:420000}},
+ {n:'Graduate starting out',v:{ftb:true,nb:false,inc1:32000,inc2:0,sav:2000,mon:350,price:260000}},
+ {n:'Trading up',v:{ftb:false,nb:false,inc1:65000,inc2:40000,sav:90000,mon:1000,price:480000}}
+];
+let s={...DEF};
+try{const o=JSON.parse(localStorage.getItem('ie-mortgage-planner')||'null');if(o)s={...DEF,...o}}catch(e){}
+
+const eur=n=>'€'+Math.round(n).toLocaleString('en-IE');
+const dur=m=>{if(m===0)return'Ready now';if(!isFinite(m))return'Not reachable';const y=Math.floor(m/12),r=m%12;return(y?y+(y==1?' yr':' yrs'):'')+(y&&r?' ':'')+(r?r+(r==1?' month':' months'):'')};
+const pay=(L,rate,yrs)=>{if(L<=0)return 0;const r=rate/1200,n=yrs*12;return r?L*r/(1-Math.pow(1+r,-n)):L/n};
+
+function calc(P,o){
+ const inc=(+o.inc1||0)+(+o.inc2||0), lti=o.ftb?4:3.5, maxLoan=inc*lti;
+ const htb=(o.ftb&&o.nb&&P<=500000)?Math.min(+o.htbcap||0,P*0.1):0;
+ const need=Math.max(P*0.1,P-maxLoan);
+ const gap=Math.max(0,need-htb-(+o.sav||0));
+ let m=0,b=+o.sav||0;const r=(+o.sr||0)/1200,tgt=need-htb;
+ if(gap>0){if((+o.mon||0)<=0&&r===0)m=Infinity;else{while(b<tgt&&m<600){b=b*(1+r)+(+o.mon||0);m++}if(b<tgt)m=Infinity}}
+ const loan=P-need, mp=pay(loan,+o.rate,+o.term), stress=pay(loan,(+o.rate)+2,+o.term);
+ return {inc,lti,maxLoan,htb,need,gap,m,loan,mp,stress,incomeOK:P*0.9<=maxLoan};
+}
+function maxNow(o){let best=0;for(let P=50000;P<=2000000;P+=1000){const c=calc(P,o);if(c.gap===0)best=P}return best}
+
+function presets(){$('presets').innerHTML=PRE.map((p,i)=>`<button type="button" data-i="${i}">${p.n}</button>`).join('')}
+function fill(){F.forEach(k=>$(k).value=s[k]);$('ftb').setAttribute('aria-pressed',s.ftb);$('ssb').setAttribute('aria-pressed',!s.ftb);$('nb').checked=s.nb;$('nb').disabled=!s.ftb}
+function save(){try{localStorage.setItem('ie-mortgage-planner',JSON.stringify(s))}catch(e){}}
+
+function render(){
+ const P=+s.price||0,c=calc(P,s),mx=maxNow(s),ceil=c.maxLoan/0.9;
+ $('big').textContent=dur(c.m);
+ const when=isFinite(c.m)&&c.m>0?(()=>{const d=new Date();d.setMonth(d.getMonth()+c.m);return d.toLocaleDateString('en-IE',{month:'long',year:'numeric'})})():'';
+ $('lead').textContent=c.m===0?`You already have the ${eur(c.need)} deposit this ${eur(P)} home needs.`:isFinite(c.m)?`Saving ${eur(+s.mon)} a month, you'd have the ${eur(c.need)} deposit for a ${eur(P)} home by around ${when}.`:`At your current saving rate you won't reach the ${eur(c.need)} deposit within 50 years. Try saving more each month or a lower price.`;
+ $('kpis').innerHTML=[
+  [eur(c.maxLoan),`Most you can borrow (${c.lti}× ${eur(c.inc)})`],
+  [eur(c.need),'Deposit this house needs'],
+  [eur(c.gap),'Still to save'],
+  [eur(c.mp),`Monthly repayment, ${s.rate}% over ${s.term} yrs`],
+  [eur(c.stress),'Repayment if rates rise 2%'],
+  [eur(mx),'Most you could buy today']
+ ].map(([b,t])=>`<div><b>${b}</b><span>${t}</span></div>`).join('');
+ const sv=Math.min(+s.sav||0,c.need-c.htb),tot=Math.max(c.need,1);
+ const parts=[[sv,'var(--acc)','Your savings'],[c.htb,'var(--good)','Help to Buy'],[c.gap,'var(--line)','Still to save']];
+ $('bar').innerHTML=parts.map(([v,col])=>`<i style="width:${v/tot*100}%;background:${col}"></i>`).join('');
+ $('legend').innerHTML=parts.map(([v,col,t])=>`<span><s style="background:${col}"></s>${t} ${eur(v)}</span>`).join('');
+ const share=c.inc?c.mp*12/c.inc*100:0;
+ let msg;
+ if(!c.inc){msg='Add an income to see how much you can borrow.'}
+ else if(!c.incomeOK){msg=`Your income supports a loan of ${eur(c.maxLoan)}, which covers 90% of homes up to about ${eur(ceil)}. Above that price you need a deposit bigger than 10% to make up the difference, which is why this house needs ${eur(c.need)}.`}
+ else{msg=`Your income comfortably supports this price. Repayments would take about ${share.toFixed(0)}% of your gross income${share>35?', which is high: many lenders look for repayments well under a third of take-home pay.':'.'}`}
+ if(s.nb&&s.ftb&&P>500000)msg+=' Help to Buy does not apply above €500,000.';
+ $('flag').textContent=msg;
+ table(P);chart(c);
+}
+
+function table(P){
+ const base=Math.round(P/50000)*50000||300000;
+ const rows=[...new Set([base-150000,base-100000,base-50000,P,base+50000,base+100000].filter(x=>x>=100000))].sort((a,b)=>a-b);
+ $('tb').innerHTML=rows.map(p=>{const c=calc(p,s);return `<tr class="${p===P?'cur':''}"><td>${eur(p)}${p===P?' (yours)':''}</td><td>${eur(c.need)}</td><td>${c.htb?eur(c.htb):'—'}</td><td>${eur(c.gap)}</td><td>${dur(c.m)}</td><td>${eur(c.mp)}</td><td class="${c.incomeOK?'ok':'no'}">${c.incomeOK?'Within limit':'Needs bigger deposit'}</td></tr>`}).join('');
+}
+
+const svg=$('chart');
+function chart(c){
+ const W=svg.clientWidth||600,H=280,pl=64,pr=16,pt=16,pb=30;
+ const months=isFinite(c.m)?Math.max(12,Math.ceil((c.m+6)/6)*6):120;
+ const r=(+s.sr||0)/1200,pts=[];let b=+s.sav||0;
+ for(let i=0;i<=months;i++){pts.push(b+c.htb);b=b*(1+r)+(+s.mon||0)}
+ const ymax=Math.max(c.need,...pts)*1.08||1;
+ const x=i=>pl+(W-pl-pr)*i/months,y=v=>pt+(H-pt-pb)*(1-v/ymax);
+ let g='';
+ for(let k=0;k<=4;k++){const v=ymax*k/4;g+=`<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${pl-8}" y="${y(v)+4}" text-anchor="end">${v>=1000?'€'+Math.round(v/1000)+'k':'€0'}</text>`}
+ const step=months<=36?6:months<=96?12:24;
+ for(let i=0;i<=months;i+=step)g+=`<text x="${x(i)}" y="${H-8}" text-anchor="middle">${i===0?'Now':(i%12?i+'m':(i/12)+'y')}</text>`;
+ const line=pts.map((v,i)=>`${i?'L':'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join('');
+ g+=`<path d="${line}L${x(months)},${y(0)}L${x(0)},${y(0)}Z" fill="var(--acc)" opacity=".1"/><path d="${line}" fill="none" stroke="var(--acc)" stroke-width="2.5"/>`;
+ g+=`<line x1="${pl}" x2="${W-pr}" y1="${y(c.need)}" y2="${y(c.need)}" stroke="var(--warn)" stroke-dasharray="5 4" stroke-width="1.5"/><text x="${W-pr}" y="${y(c.need)-7}" text-anchor="end" style="fill:var(--warn)">Deposit needed ${eur(c.need)}</text>`;
+ if(isFinite(c.m)&&c.m>0)g+=`<circle cx="${x(c.m)}" cy="${y(c.need)}" r="5" fill="var(--acc)"/>`;
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=g;
+}
+const ro=new ResizeObserver(()=>render());ro.observe(svg);
+
+$('f').addEventListener('input',e=>{const k=e.target.id;if(F.includes(k))s[k]=e.target.value===''?0:+e.target.value;if(k==='nb')s.nb=e.target.checked;save();render()});
+$('f').addEventListener('submit',e=>e.preventDefault());
+$('ftb').onclick=()=>{s.ftb=true;fill();save();render()};
+$('ssb').onclick=()=>{s.ftb=false;s.nb=false;fill();save();render()};
+$('presets').onclick=e=>{const b=e.target.closest('button');if(!b)return;s={...s,...PRE[+b.dataset.i].v};fill();save();render()};
+$('reset').onclick=()=>{s={...DEF};fill();save();render()};
+$('copy').onclick=async()=>{const P=+s.price,c=calc(P,s);const t=`Home plan: ${eur(P)} house\nIncome: ${eur(c.inc)} (${s.ftb?'first-time buyer':'second buyer'})\nMax mortgage: ${eur(c.maxLoan)}\nDeposit needed: ${eur(c.need)}${c.htb?` (incl. Help to Buy ${eur(c.htb)})`:''}\nStill to save: ${eur(c.gap)}\nTime to save: ${dur(c.m)}\nMonthly repayment: ${eur(c.mp)} (stress test ${eur(c.stress)})`;try{await navigator.clipboard.writeText(t);$('copied').textContent='Summary copied.'}catch(e){$('copied').textContent='Copy was blocked by your browser.'}};
+
+presets();fill();render();
+}
+</script>
+</body>
+</html>
